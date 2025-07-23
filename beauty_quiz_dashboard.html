@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beauty Quiz Analytics Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;600;700&display=swap');
+        
+        :root {
+            --primary-color: #CE5174;
+            --secondary-color: #EF82A5;
+            --tertiary-color: #F3A1C1;
+            --quaternary-color: #F6BBCF;
+            --background-color: #FDEBE8;
+            --text-dark: #333;
+            --text-light: #666;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito Sans', sans-serif;
+            background: linear-gradient(135deg, var(--background-color) 0%, #fff 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .logo {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 75px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-top: 60px;
+        }
+
+        .dashboard-title {
+            font-family: 'Nunito Sans', serif;
+            font-weight: 600;
+            font-size: 3em;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .dashboard-subtitle {
+            font-weight: 300;
+            font-size: 1.4em;
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(206, 81, 116, 0.1);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(206, 81, 116, 0.15);
+        }
+
+        .stat-number {
+            font-size: 3.5em;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+
+        .stat-description {
+            font-size: 0.9em;
+            color: var(--text-light);
+        }
+
+        .analytics-main {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(206, 81, 116, 0.1);
+        }
+
+        .analytics-title {
+            font-weight: 700;
+            font-size: 2.2em;
+            text-align: center;
+            margin-bottom: 40px;
+            color: var(--primary-color);
+        }
+
+        .category-row {
+            display: flex;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 2px solid var(--background-color);
+            transition: all 0.3s ease;
+        }
+
+        .category-row:last-child {
+            border-bottom: none;
+        }
+
+        .category-row:hover {
+            background: var(--background-color);
+            margin: 0 -20px;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .category-icon {
+            font-size: 2.5em;
+            margin-right: 20px;
+            min-width: 60px;
+        }
+
+        .category-info {
+            flex: 1;
+            margin-right: 20px;
+        }
+
+        .category-name {
+            font-weight: 700;
+            font-size: 1.4em;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+
+        .category-description {
+            font-weight: 400;
+            font-size: 0.95em;
+            color: var(--text-light);
+            line-height: 1.4;
+        }
+
+        .category-stats {
+            display: flex;
+            align-items: center;
+            min-width: 300px;
+        }
+
+        .category-bar-container {
+            flex: 1;
+            height: 20px;
+            background: var(--background-color);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-right: 15px;
+            position: relative;
+        }
+
+        .category-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 2s ease-in-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .category-percentage {
+            font-weight: 700;
+            font-size: 1.8em;
+            color: var(--primary-color);
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .category-count {
+            font-weight: 600;
+            font-size: 1.1em;
+            color: var(--text-light);
+            min-width: 100px;
+            text-align: right;
+        }
+
+        .last-updated {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.9em;
+            color: var(--text-light);
+            font-style: italic;
+        }
+
+        .refresh-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--primary-color);
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .auto-refresh {
+            background: var(--background-color);
+            border-radius: 15px;
+            padding: 15px 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-title {
+                font-size: 2.2em;
+            }
+            
+            .stats-overview {
+                grid-template-columns: 1fr;
+            }
+            
+            .category-stats {
+                min-width: 200px;
+            }
+            
+            .category-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .category-stats {
+                width: 100%;
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="logo">
+            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABVYAAAMACAYAAADM8wERAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAA7DgAAOw4BzLahgwAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAACAASURBVHic7N15vB5Vne///9e5s5AQCCTsyKqIgIDIImAL4oJY4G7X1va3tattt9u2W/v3d7e2n2mratutttu2W+3Wrb62rbasWlEURVFBQJAdZA8QCFvImJCQhCSc3x+1qd2cJElIzk1O5eR6Ph7nkUPdVXWt27nv5K66Vt2nUkpEREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREerCfpAkiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIyISjAVVERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERGRi/cVJEBERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERKQPmWAVJEBERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERE5OUjgVVERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERER6UM2qKvFhLKUkkDHERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERGfSVYGiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiHFVBVhREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREBbkX7DdOa8AAAAASUVORK5CYII=" alt="Logo">
+        </div>
+
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">📊 Beauty Quiz Analytics Dashboard</h1>
+            <p class="dashboard-subtitle">Real-time Results from Your Exhibition</p>
+        </div>
+
+        <div class="auto-refresh">
+            <span class="refresh-indicator"></span>
+            Auto-refreshing every 5 seconds
+        </div>
+
+        <div class="stats-overview">
+            <div class="stat-card">
+                <div class="stat-number" id="total-participants">0</div>
+                <div class="stat-label">Total Participants</div>
+                <div class="stat-description">Completed quizzes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avg-score">0</div>
+                <div class="stat-label">Average Score</div>
+                <div class="stat-description">Out of 27 points</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="most-common">-</div>
+                <div class="stat-label">Most Common Result</div>
+                <div class="stat-description">Popular category</div>
+            </div>
+        </div>
+
+        <div class="analytics-main">
+            <h2 class="analytics-title">📈 Category Breakdown</h2>
+            <div id="analytics-content">
+                <!-- Dynamic content will be inserted here -->
+            </div>
+            <div class="last-updated">
+                <span id="last-updated-time">Last updated: Never</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const results = {
+            "pro": {
+                range: [22, 27],
+                title: "Cellular Beauty Pro",
+                icon: "🔬",
+                description: "Aligned with the science of longevity",
+                color: "#CE5174"
+            },
+            "supporter": {
+                range: [16, 21],
+                title: "Smart Aging Supporter",
+                icon: "🌿",
+                description: "Making great decisions with room for fine-tuning",
+                color: "#EF82A5"
+            },
+            "sabotaging": {
+                range: [10, 15],
+                title: "Beauty-Sabotaging Habits",
+                icon: "⚠️",
+                description: "Some practices may be accelerating skin aging",
+                color: "#F3A1C1"
+            },
+            "highrisk": {
+                range: [0, 9],
+                title: "High-Risk Aging Profile",
+                icon: "❌",
+                description: "Habits may be harming skin's biological resilience",
+                color: "#F6BBCF"
+            }
+        };
+
+        let lastTotalSubmissions = 0;
+
+        function updateDashboard() {
+            const totalSubmissions = parseInt(localStorage.getItem('totalSubmissions') || '0');
+            const categoryStats = JSON.parse(localStorage.getItem('categoryStats') || '{"pro":0,"supporter":0,"sabotaging":0,"highrisk":0}');
+
+            // Update overview stats
+            document.getElementById('total-participants').textContent = totalSubmissions;
+
+            // Calculate average score (approximation based on category midpoints)
+            let totalScore = 0;
+            Object.entries(categoryStats).forEach(([key, count]) => {
+                const midpoint = (results[key].range[0] + results[key].range[1]) / 2;
+                totalScore += midpoint * count;
+            });
+            const avgScore = totalSubmissions > 0 ? (totalScore / totalSubmissions).toFixed(1) : 0;
+            document.getElementById('avg-score').textContent = avgScore;
+
+            // Find most common category
+            let maxCount = 0;
+            let mostCommon = '-';
+            Object.entries(categoryStats).forEach(([key, count]) => {
+                if (count > maxCount) {
+                    maxCount = count;
+                    mostCommon = results[key].title;
+                }
+            });
+            document.getElementById('most-common').textContent = mostCommon;
+
+            // Update detailed analytics
+            const content = document.getElementById('analytics-content');
+            content.innerHTML = '';
+
+            Object.entries(results).forEach(([key, result]) => {
+                const count = categoryStats[key];
+                const percentage = totalSubmissions > 0 ? ((count / totalSubmissions) * 100).toFixed(1) : 0;
+                
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'category-row';
+                rowDiv.innerHTML = `
+                    <div class="category-icon">${result.icon}</div>
+                    <div class="category-info">
+                        <div class="category-name">${result.title}</div>
+                        <div class="category-description">${result.description}</div>
+                    </div>
+                    <div class="category-stats">
+                        <div class="category-bar-container">
+                            <div class="category-bar" style="background-color: ${result.color}; width: ${percentage}%"></div>
+                        </div>
+                        <div class="category-percentage">${percentage}%</div>
+                        <div class="category-count">(${count} people)</div>
+                    </div>
+                `;
+                content.appendChild(rowDiv);
+            });
+
+            // Update timestamp
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            document.getElementById('last-updated-time').textContent = `Last updated: ${timeString}`;
+
+            // Show new participant notification if total increased
+            if (totalSubmissions > lastTotalSubmissions && lastTotalSubmissions > 0) {
+                showNewParticipantNotification();
+            }
+            lastTotalSubmissions = totalSubmissions;
+        }
+
+        function showNewParticipantNotification() {
+            // Create a subtle notification
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #CE5174, #EF82A5);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 15px;
+                font-weight: 600;
+                box-shadow: 0 10px 30px rgba(206, 81, 116, 0.3);
+                z-index: 1000;
+                animation: slideIn 0.5s ease-out;
+            `;
+            notification.textContent = '🎉 New participant completed the quiz!';
+            
+            // Add animation CSS
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.5s ease-in';
+                setTimeout(() => {
+                    notification.remove();
+                    style.remove();
+                }, 500);
+            }, 3000);
+        }
+
+        // Initialize dashboard
+        updateDashboard();
+
+        // Auto-refresh every 5 seconds
+        setInterval(updateDashboard, 5000);
+
+        // Also update when localStorage changes (for same-device testing)
+        window.addEventListener('storage', updateDashboard);
+
+        // Handle visibility change to refresh when tab becomes active
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                updateDashboard();
+            }
+        });
+    </script>
+</body>
+</html>

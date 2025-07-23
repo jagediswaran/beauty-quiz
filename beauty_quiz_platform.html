@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beauty Longevity Quiz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;600;700&display=swap');
+        
+        :root {
+            --primary-color: #CE5174;
+            --secondary-color: #EF82A5;
+            --tertiary-color: #F3A1C1;
+            --quaternary-color: #F6BBCF;
+            --background-color: #FDEBE8;
+            --text-dark: #333;
+            --text-light: #666;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito Sans', sans-serif;
+            background: linear-gradient(135deg, var(--background-color) 0%, #fff 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+        }
+
+        .logo {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-top: 60px;
+        }
+
+        .quiz-title {
+            font-family: 'Nunito Sans', serif;
+            font-weight: 400;
+            font-size: 2.5em;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .quiz-subtitle {
+            font-weight: 300;
+            font-size: 1.2em;
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        .quiz-intro {
+            font-weight: 400;
+            font-size: 1em;
+            max-width: 600px;
+            margin: 0 auto;
+            color: var(--text-dark);
+        }
+
+        .question-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(206, 81, 116, 0.1);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .question-container.active {
+            border-color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(206, 81, 116, 0.15);
+        }
+
+        .question-number {
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-weight: 600;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            color: var(--text-dark);
+        }
+
+        .question-related {
+            font-size: 0.85em;
+            color: var(--text-light);
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        .answers {
+            display: grid;
+            gap: 12px;
+        }
+
+        .answer {
+            background: var(--background-color);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 400;
+        }
+
+        .answer:hover {
+            background: var(--quaternary-color);
+            transform: translateX(5px);
+        }
+
+        .answer.selected {
+            background: var(--tertiary-color);
+            border-color: var(--primary-color);
+        }
+
+        .answer-label {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-right: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--background-color);
+            border-radius: 4px;
+            margin: 30px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transition: width 0.5s ease;
+            border-radius: 4px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(206, 81, 116, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-center {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .results-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(206, 81, 116, 0.1);
+        }
+
+        .result-score {
+            font-size: 3em;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .result-category {
+            font-size: 1.8em;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .result-description {
+            font-weight: 400;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .analytics-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .analytics-title {
+            font-weight: 600;
+            font-size: 1.5em;
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--primary-color);
+        }
+
+        .analytics-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--background-color);
+        }
+
+        .analytics-item:last-child {
+            border-bottom: none;
+        }
+
+        .analytics-label {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .analytics-bar {
+            flex: 1;
+            height: 8px;
+            background: var(--background-color);
+            margin: 0 15px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .analytics-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        .analytics-percentage {
+            font-weight: 600;
+            color: var(--primary-color);
+            min-width: 50px;
+            text-align: right;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .quiz-title {
+                font-size: 2em;
+            }
+            
+            .question-container {
+                padding: 20px;
+            }
+            
+            .logo {
+                width: 50px;
+                height: 50px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">LOGO</div>
+        
+        <div id="quiz-start" class="quiz-header">
+            <h1 class="quiz-title">🌱 Beauty Longevity Quiz: Are Your Beauty Habits Supporting Cellular Youth?</h1>
+            <p class="quiz-subtitle">Powered by the 12 Hallmarks of Aging + Cosmetic Ingredient Science</p>
+            <p class="quiz-intro">The way you care for your skin and body today impacts how you age on a cellular level. This quiz helps you uncover whether your product choices are aligned with the biological foundations of aging.</p>
+            <div class="btn-center">
+                <button class="btn" onclick="startQuiz()">🌱 Start Your Beauty Longevity Check</button>
+            </div>
+        </div>
+
+        <div id="quiz-questions" class="hidden">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+            <div id="questions-container"></div>
+            <div class="btn-center">
+                <button class="btn" id="submit-btn" onclick="submitQuiz()" disabled>✅ Reveal My Results</button>
+            </div>
+        </div>
+
+        <div id="quiz-results" class="hidden">
+            <div class="results-container">
+                <div class="result-score" id="result-score"></div>
+                <div class="result-category" id="result-category"></div>
+                <div class="result-description" id="result-description"></div>
+                
+                <div class="btn-center">
+                    <button class="btn" onclick="showAnalytics()" style="margin-right: 10px;">📊 See How Others Scored</button>
+                    <button class="btn" onclick="restartQuiz()">🔄 Retake Quiz</button>
+                </div>
+            </div>
+
+            <div id="analytics" class="analytics-container hidden">
+                <h3 class="analytics-title">📊 Group Results</h3>
+                <div id="analytics-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz data
+        const questions = [
+            {
+                id: 1,
+                text: "How do you protect your skin from UV damage (a key driver of DNA and mitochondrial damage)?",
+                related: "Related Hallmarks: Genomic Instability, Mitochondrial Dysfunction, Telomere Attrition",
+                answers: [
+                    { text: "I wear broad-spectrum SPF 30+ every day, reapplying every 2 hours", points: 3 },
+                    { text: "I apply SPF once in the morning", points: 2 },
+                    { text: "I only wear SPF when I'm in the sun for long periods", points: 1 },
+                    { text: "I don't wear sunscreen", points: 0 }
+                ]
+            },
+            {
+                id: 2,
+                text: "Do your personal care products include fragrance or sensitizing preservatives (e.g., parabens, formaldehyde donors)?",
+                related: "Related Hallmarks: Epigenetic Alterations, Inflammaging, Microbiome Imbalance",
+                answers: [
+                    { text: "I avoid both synthetic fragrance and high-risk preservatives", points: 3 },
+                    { text: "I minimize use and check ingredient lists", points: 2 },
+                    { text: "I use them but don't notice irritation", points: 1 },
+                    { text: "I love strong scents and never check labels", points: 0 }
+                ]
+            },
+            {
+                id: 3,
+                text: "Do your skincare products contain collagen-supporting peptides or growth factors?",
+                related: "Related Hallmarks: Loss of Proteostasis, Stem Cell Exhaustion, Cellular Senescence",
+                answers: [
+                    { text: "Yes, I use targeted anti-aging actives (e.g., Matrixyl, copper peptides, EGF)", points: 3 },
+                    { text: "I've tried some but don't use them consistently", points: 2 },
+                    { text: "I rely on moisturizers and SPF", points: 1 },
+                    { text: "I don't use products with peptides or growth factors", points: 0 }
+                ]
+            },
+            {
+                id: 4,
+                text: "How often do you exfoliate or use products that support cellular turnover (e.g., retinoids, AHAs)?",
+                related: "Related Hallmarks: Cellular Senescence, Autophagy, Loss of Proteostasis",
+                answers: [
+                    { text: "I use well-formulated actives like retinol or glycolic acid weekly", points: 3 },
+                    { text: "I exfoliate occasionally with scrubs or acids", points: 2 },
+                    { text: "I rarely exfoliate", points: 1 },
+                    { text: "I exfoliate aggressively with physical scrubs", points: 0 }
+                ]
+            },
+            {
+                id: 5,
+                text: "Do you use antioxidant ingredients like vitamin C, niacinamide, coenzyme Q10, or polyphenols?",
+                related: "Related Hallmarks: Genomic Instability, Mitochondrial Dysfunction, Chronic Inflammation",
+                answers: [
+                    { text: "Daily", points: 3 },
+                    { text: "Occasionally", points: 2 },
+                    { text: "I think my moisturizer has some", points: 1 },
+                    { text: "I don't use antioxidants", points: 0 }
+                ]
+            },
+            {
+                id: 6,
+                text: "Do you use products or supplements that support the skin microbiome (e.g., prebiotics, fermented ingredients, minimal surfactants)?",
+                related: "Related Hallmarks: Microbiome Imbalance, Inflammaging, Altered Intercellular Communication",
+                answers: [
+                    { text: "Yes, I choose biome-friendly or microbiome-supporting skincare", points: 3 },
+                    { text: "I try to avoid over-washing or stripping", points: 2 },
+                    { text: "I've heard of it but don't focus on it", points: 1 },
+                    { text: "I use heavy cleansers, alcohol, or antibacterial products often", points: 0 }
+                ]
+            },
+            {
+                id: 7,
+                text: "Are you mindful of endocrine-disrupting ingredients in cosmetics (e.g., phthalates, synthetic musks, benzophenone-3)?",
+                related: "Related Hallmarks: Altered Intercellular Communication, Epigenetic Alterations",
+                answers: [
+                    { text: "I actively avoid EDCs", points: 3 },
+                    { text: "I check occasionally or use clean beauty options", points: 2 },
+                    { text: "I don't think they're a big deal", points: 1 },
+                    { text: "I've never considered that", points: 0 }
+                ]
+            },
+            {
+                id: 8,
+                text: "Do you use products that mimic caloric restriction effects (e.g., resveratrol, metformin-inspired skincare, NAD boosters)?",
+                related: "Related Hallmarks: Deregulated Nutrient Sensing, Mitochondrial Dysfunction, Epigenetic Alterations",
+                answers: [
+                    { text: "Yes, I use these regularly for their longevity potential", points: 3 },
+                    { text: "I've experimented with some", points: 2 },
+                    { text: "I'm interested but haven't tried", points: 1 },
+                    { text: "I've never heard of them", points: 0 }
+                ]
+            },
+            {
+                id: 9,
+                text: "What do you use to support skin hydration and barrier function?",
+                related: "Related Hallmarks: Stem Cell Exhaustion, Inflammaging, Intercellular Communication",
+                answers: [
+                    { text: "Products with ceramides, squalane, hyaluronic acid, and fatty acids", points: 3 },
+                    { text: "Moisturizer, but not sure what's in it", points: 2 },
+                    { text: "I just use oils or body lotion", points: 1 },
+                    { text: "I don't moisturize consistently", points: 0 }
+                ]
+            }
+        ];
+
+        const results = {
+            "pro": {
+                range: [22, 27],
+                title: "🔬 Cellular Beauty Pro",
+                description: "Your product choices support multiple biological hallmarks of healthy aging. You're aligning your personal care routine with the science of longevity.",
+                color: "#CE5174"
+            },
+            "supporter": {
+                range: [16, 21],
+                title: "🌿 Smart Aging Supporter",
+                description: "You're making great decisions but could fine-tune your routine with more specific ingredient awareness or reduce harmful exposures.",
+                color: "#EF82A5"
+            },
+            "sabotaging": {
+                range: [10, 15],
+                title: "⚠️ Beauty-Sabotaging Habits",
+                description: "Some of your cosmetic and skincare practices may be accelerating skin aging on a cellular level. Time to reevaluate your ingredient and product use.",
+                color: "#F3A1C1"
+            },
+            "highrisk": {
+                range: [0, 9],
+                title: "❌ High-Risk Aging Profile",
+                description: "Your habits may be harming your skin's biological resilience. A beauty longevity reset could significantly improve how you age—both inside and out.",
+                color: "#F6BBCF"
+            }
+        };
+
+        let currentAnswers = {};
+        let totalSubmissions = parseInt(localStorage.getItem('totalSubmissions') || '0');
+        let categoryStats = JSON.parse(localStorage.getItem('categoryStats') || '{"pro":0,"supporter":0,"sabotaging":0,"highrisk":0}');
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startQuiz() {
+            document.getElementById('quiz-start').classList.add('hidden');
+            document.getElementById('quiz-questions').classList.remove('hidden');
+            renderQuestions();
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            questions.forEach((question, index) => {
+                const shuffledAnswers = shuffleArray(question.answers.map((answer, i) => ({
+                    ...answer,
+                    originalIndex: i,
+                    label: String.fromCharCode(65 + i) // A, B, C, D
+                })));
+
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-container';
+                questionDiv.innerHTML = `
+                    <div class="question-number">Question ${index + 1} of ${questions.length}</div>
+                    <div class="question-text">${question.text}</div>
+                    <div class="question-related">${question.related}</div>
+                    <div class="answers">
+                        ${shuffledAnswers.map((answer, i) => `
+                            <div class="answer" data-question="${question.id}" data-points="${answer.points}" onclick="selectAnswer(this, ${question.id}, ${answer.points})">
+                                <span class="answer-label">${String.fromCharCode(65 + i)}.</span>
+                                ${answer.text}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(questionDiv);
+            });
+
+            updateProgress();
+        }
+
+        function selectAnswer(element, questionId, points) {
+            const questionContainer = element.closest('.question-container');
+            const answers = questionContainer.querySelectorAll('.answer');
+            
+            answers.forEach(answer => answer.classList.remove('selected'));
+            element.classList.add('selected');
+            questionContainer.classList.add('active');
+
+            currentAnswers[questionId] = points;
+            
+            updateProgress();
+            updateSubmitButton();
+        }
+
+        function updateProgress() {
+            const answered = Object.keys(currentAnswers).length;
+            const progress = (answered / questions.length) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+
+        function updateSubmitButton() {
+            const submitBtn = document.getElementById('submit-btn');
+            const allAnswered = Object.keys(currentAnswers).length === questions.length;
+            submitBtn.disabled = !allAnswered;
+        }
+
+        function submitQuiz() {
+            const totalScore = Object.values(currentAnswers).reduce((sum, points) => sum + points, 0);
+            const category = getCategory(totalScore);
+            
+            // Update statistics
+            totalSubmissions++;
+            categoryStats[category]++;
+            localStorage.setItem('totalSubmissions', totalSubmissions.toString());
+            localStorage.setItem('categoryStats', JSON.stringify(categoryStats));
+
+            showResults(totalScore, category);
+        }
+
+        function getCategory(score) {
+            for (const [key, result] of Object.entries(results)) {
+                if (score >= result.range[0] && score <= result.range[1]) {
+                    return key;
+                }
+            }
+            return 'highrisk';
+        }
+
+        function showResults(score, category) {
+            document.getElementById('quiz-questions').classList.add('hidden');
+            document.getElementById('quiz-results').classList.remove('hidden');
+
+            const result = results[category];
+            document.getElementById('result-score').textContent = `${score}/27`;
+            document.getElementById('result-category').textContent = result.title;
+            document.getElementById('result-description').textContent = result.description;
+
+            // Apply category color
+            document.getElementById('result-category').style.color = result.color;
+        }
+
+        function showAnalytics() {
+            const analyticsDiv = document.getElementById('analytics');
+            analyticsDiv.classList.remove('hidden');
+
+            const content = document.getElementById('analytics-content');
+            content.innerHTML = '';
+
+            Object.entries(results).forEach(([key, result]) => {
+                const count = categoryStats[key];
+                const percentage = totalSubmissions > 0 ? ((count / totalSubmissions) * 100).toFixed(1) : 0;
+                
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'analytics-item';
+                itemDiv.innerHTML = `
+                    <div class="analytics-label">${result.title.replace(/[🔬🌿⚠️❌]/g, '').trim()}</div>
+                    <div class="analytics-bar">
+                        <div class="analytics-fill" style="background-color: ${result.color}; width: ${percentage}%"></div>
+                    </div>
+                    <div class="analytics-percentage">${percentage}%</div>
+                `;
+                content.appendChild(itemDiv);
+            });
+
+            // Smooth scroll to analytics
+            analyticsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function restartQuiz() {
+            currentAnswers = {};
+            document.getElementById('quiz-results').classList.add('hidden');
+            document.getElementById('quiz-start').classList.remove('hidden');
+            document.getElementById('analytics').classList.add('hidden');
+            
+            // Reset progress
+            document.getElementById('progress-fill').style.width = '0%';
+            
+            // Clear selections
+            document.querySelectorAll('.answer.selected').forEach(answer => {
+                answer.classList.remove('selected');
+            });
+            document.querySelectorAll('.question-container.active').forEach(container => {
+                container.classList.remove('active');
+            });
+        }
+
+        // Initialize
+        window.onload = function() {
+            updateSubmitButton();
+        };
+    </script>
+</body>
+</html>
